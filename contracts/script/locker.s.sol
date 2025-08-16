@@ -10,8 +10,7 @@ contract Deploy is Script {
 
         vm.startBroadcast();
 
-        Locker lockerContract = new Locker(
-        );
+        Locker lockerContract = new Locker();
 
         console.log("Locker contract deployed at:", address(lockerContract));
 
