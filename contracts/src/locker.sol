@@ -39,4 +39,8 @@ contract Locker {
         emit paidResolver(resolver, amount);
         
     }
+
+    function createOrder(string memory orderId, uint256 amount) external onlyRelayer() {
+        orders[orderId] = amount;
+    }
 }

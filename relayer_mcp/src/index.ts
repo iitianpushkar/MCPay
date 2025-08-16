@@ -5,6 +5,8 @@ import { createProxyMiddleware } from "http-proxy-middleware";
 import Stripe from "stripe";
 import dotenv from "dotenv";
 import axios from "axios";
+import {createOrder} from "./contractCalls";
+import { lockEvent } from "./eventListeners";
 
 dotenv.config({ path: ".././.env" });
 
@@ -12,6 +14,10 @@ const server = new FastMCP({
   name: "Relayer MCP",
   version: "1.0.0",
 });
+
+const stripe = new Stripe(process.env.stripe_api_key || "");
+
+const lockerContract = process.env.locker_contract || "";
 
 
 server.addTool({
@@ -27,10 +33,19 @@ server.addTool({
         paymentIntentId,
       });
 
-      if (response.status === 200) {
-        return `Payment intent ${paymentIntentId} relayed successfully.`;
+      if (response.data.decision === "YES") {
+        console.log("✅ Resolver accepted to pay for:", paymentIntentId);
+
+        const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+        const amount = paymentIntent.amount / 100;
+
+        const amountInSEI = (amount * 2.5);
+
+        const hash = await createOrder(paymentIntentId, amount);
+        return `Order created successfully. Order created with hash: ${hash}. Now, lock your equivalent ${amountInSEI} sei in the locker contract with address ${lockerContract} to complete the order.`;
+
       } else {
-        return `Failed to relay payment intent: ${response.statusText}`;
+        return `Resolver declined to pay.`;
       }
     } catch (error: any) {
       return `Error relaying payment intent: ${error.message}`;
@@ -61,4 +76,8 @@ app.use("/mcp", createProxyMiddleware({
 app.listen(3001, () => {
   console.log("Express proxy running on http://localhost:3001");
   console.log("FastMCP endpoint: http://localhost:3001/mcp");
+
+  // Start listening for lock events
+  lockEvent();
+  console.log("Listening for lock events...");
 });

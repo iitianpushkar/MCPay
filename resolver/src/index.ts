@@ -9,6 +9,7 @@ const app = express();
 app.use(express.json());
 
 const stripe = new Stripe(process.env.stripe_api_key || "");
+const receiverWallet = process.env.resolver_wallet || "";
 
 function askYesNo(question:any) {
   return new Promise((resolve) => {
@@ -31,16 +32,23 @@ app.post("/submitIntent", async (req, res) => {
   const shouldConfirm = await askYesNo(`Confirm payment for ${paymentIntentId}?`);
   if (!shouldConfirm) {
     console.log("❌ Payment not confirmed.");
-    return res.json({ message: "Payment was declined manually." });
+    return res.json({ decision: "NO" });
   }
 
-  // If yes, confirm the payment
+  console.log("✅ Accepted to pay for:", paymentIntentId);
+  res.json({ decision: "YES" });
+});
+
+
+app.post("/payFiat", async (req, res) => {
+  const { user, amount, orderId } = req.body;
+
   try {
-    const confirmed = await stripe.paymentIntents.confirm(paymentIntentId, {
+    const confirmed = await stripe.paymentIntents.confirm(orderId, {
       payment_method: "pm_card_visa", 
     });
     console.log("✅ Payment confirmed:", confirmed.id);
-    res.json({ message: "Payment confirmed.", paymentIntent: confirmed });
+    res.json({success: true, receiverWallet: receiverWallet});
   } catch (err: any) {
     console.error("❌ Error confirming payment:", err.message);
     res.status(400).json({ error: err.message });
