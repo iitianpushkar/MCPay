@@ -1,5 +1,5 @@
 import { FastMCP } from "fastmcp";
-import { z } from "zod";
+import { email, z } from "zod";
 import express from "express";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import Stripe from "stripe";
@@ -44,6 +44,7 @@ server.addTool({
   description: "buy a product",
   parameters: z.object({
     id: z.string().describe("The id of the product to buy"),
+    email: z.string().optional().describe("The email of the buyer")
   }),
   execute: async (args) => {
     const id = args.id;
@@ -57,10 +58,12 @@ server.addTool({
       return "No active price found for this product.";
     }
 
+
   const paymentIntent = await stripe.paymentIntents.create({
   amount: price.data[0].unit_amount!,
   currency: price.data[0].currency,
-  payment_method_types: ['card']
+  payment_method_types: ['card'],
+  receipt_email: args.email || undefined,
 });
 
     return `Payment Intent created successfully. ID: ${paymentIntent.id}. Now complete payment by paying amount: ${paymentIntent.amount!/100} ${paymentIntent.currency}`;
