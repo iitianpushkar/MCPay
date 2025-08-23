@@ -7,6 +7,8 @@ import dotenv from "dotenv";
 import axios from "axios";
 import {createOrder} from "./contractCalls";
 import { lockEvent } from "./eventListeners";
+import { parseEther } from "ethers";
+import {abi} from "./abi";
 
 dotenv.config({ path: ".././.env" });
 
@@ -39,10 +41,25 @@ server.addTool({
         const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
         const amount = paymentIntent.amount / 100;
 
-        const amountInSEI = (amount * 2.5);
+        const amountInSEI = amount.toString();
+        console.log("Amount in SEI:", amountInSEI);
 
-        const hash = await createOrder(paymentIntentId, amount);
-        return `Order created successfully. Order created with hash: ${hash}. Now, lock your equivalent ${amountInSEI} sei in the locker contract with address ${lockerContract} to complete the order.`;
+        const hash = await createOrder(paymentIntentId, parseEther(amountInSEI).toString());
+        return `Order created successfully. Order created with hash: ${hash}. Now, lock your equivalent ${amountInSEI} sei in the locker contract with address ${lockerContract} on sei testnet to complete the order
+        with orderId: ${paymentIntentId}. 
+        The abi is : {
+            "type": "function",
+            "name": "lockFunds",
+            "inputs": [
+                {
+                    "name": "orderId",
+                    "type": "string",
+                    "internalType": "string"
+                }
+            ],
+            "outputs": [],
+            "stateMutability": "payable"
+        } `;
 
       } else {
         return `Resolver declined to pay.`;

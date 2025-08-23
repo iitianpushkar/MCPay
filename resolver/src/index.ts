@@ -41,7 +41,7 @@ app.post("/submitIntent", async (req, res) => {
 
 
 app.post("/payFiat", async (req, res) => {
-  const { user, amount, orderId } = req.body;
+  const { orderId } = req.body;
 
   try {
     const confirmed = await stripe.paymentIntents.confirm(orderId, {

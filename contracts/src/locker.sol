@@ -27,12 +27,12 @@ contract Locker {
         emit FundsLocked(msg.sender, msg.value, orderId);
     }
 
-    function paymentToResolver(string memory orderId, address resolver) external onlyRelayer() {
+    function paymentToResolver(string memory orderId, address user, address resolver) external onlyRelayer() {
 
         require(orders[orderId] > 0, "Order does not exist");
         uint256 amount = orders[orderId];
 
-        lockedFunds[msg.sender] -= amount;
+        lockedFunds[user] -= amount;
         payable(resolver).transfer(amount);
         delete orders[orderId];
 

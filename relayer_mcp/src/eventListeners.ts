@@ -7,14 +7,12 @@ export function lockEvent() {
         console.log(`🔒 Funds locked for user: ${user}, Amount: ${amount}, Order ID: ${orderId}`);  
         try {
           const response = await axios.post("http://localhost:3002/payFiat", {
-            user,
-            amount,
-            orderId,
+            orderId
           });
           if (response.data.success) {
             console.log(`✅ Payment confirmed for Order ID: ${orderId}`);
             try {
-                const hash = await paymentToResolver(orderId, response.data.receiverWallet);
+                const hash = await paymentToResolver(orderId,user, response.data.receiverWallet);
                 console.log(`✅ Payment to resolver successful. Transaction hash: ${hash}`);
                 
             } catch (error) {

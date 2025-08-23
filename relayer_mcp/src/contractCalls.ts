@@ -5,7 +5,7 @@ import {contract} from "./contract";
 dotenv.config({ path: ".././.env" });
 
 
-export async function createOrder(orderId: string, amount: number) {
+export async function createOrder(orderId: string, amount: string) {
 
     try {
           
@@ -22,13 +22,12 @@ export async function createOrder(orderId: string, amount: number) {
 }
 
 
-export async function paymentToResolver(orderId: string, resolver: string) {
+export async function paymentToResolver(orderId: string, user: string, resolver: string) {
 
     try {
-        const tx = await contract.paymentToResolver(orderId, resolver);
+        const tx = await contract.paymentToResolver(orderId, user, resolver);
         console.log("Paying resolver for order ID:", orderId);
         await tx.wait();
-        console.log("Payment to resolver successful:", tx.hash);
         return tx.hash;
     } catch (err: any) {
         console.error("❌ Failed to pay resolver:", err);

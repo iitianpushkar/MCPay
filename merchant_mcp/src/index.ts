@@ -34,8 +34,7 @@ server.addTool({
       limit: 1,
     });
     return `Product ID: ${match.id} , Name: ${match.name}, Description: ${match.description || "No description available"},
-     Price: ${price.data[0]?.unit_amount!/100} ${price.data[0]?.currency}
-     image: ${match.images[0] || "No image available"}`;
+     Price: ${price.data[0]?.unit_amount!/100} ${price.data[0]?.currency},see image at: ${match.images[0] || "No image available"}`;
   },
 });
 
