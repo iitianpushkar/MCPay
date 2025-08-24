@@ -40,3 +40,30 @@ flowchart TD
     Res -->|Payment Success| R
     R -->|Verify PaymentIntent & Unlock Funds| W
     R -->|Send Confirmation Email| A
+
+```
+---
+
+## 🧩 Architecture in Steps
+
+1. Product Discovery – User queries Merchant MCP for products.
+
+2. Checkout – Merchant MCP creates a Stripe PaymentIntent.
+
+3. Relay to Resolver – Relayer MCP forwards PaymentIntent to Resolver for acceptance.
+
+4. SEI Lock – User locks equivalent SEI in Locker Contract.
+
+5. Event Handling – Relayer listens for lock event.
+
+6. Final Settlement – Relayer triggers Resolver to execute payment.
+
+7. Contract Release – Relayer calls paymentToResolver function in the Locker Contract to release funds to the resolver.
+
+8. Confirmation – Relayer sends email confirmation to user.
+
+---
+
+## 📹 Demo Video
+
+▶️ [Watch Demo](https://drive.google.com/file/d/1cp5cMcjJQtP4UPl2njeWWDLAbG7_J4Zw/view?usp=sharing )
